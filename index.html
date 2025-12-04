@@ -1,0 +1,68 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <meta charset="UTF-8">
+  <title>Lotto Anti-Split Generator</title>
+  <link rel="manifest" href="manifest.json">
+  <meta name="theme-color" content="#ffffff">
+
+  <style>
+    body { font-family: system-ui; max-width: 480px; margin: 20px auto; padding: 16px; }
+    button { width: 100%; padding: 12px; margin-top: 10px; font-size: 16px; border-radius: 8px; }
+    #output { margin-top: 16px; padding: 16px; background: #f5f5f5; border-radius: 8px; min-height: 70px; }
+  </style>
+</head>
+<body>
+  <h1>Lotto Anti-Split Generator</h1>
+  <p><small>High-number randomizer to avoid jackpot splitting.</small></p>
+
+  <button onclick="showPowerball()">Generate Powerball Set</button>
+  <button onclick="showMega()">Generate Mega Millions Set</button>
+
+  <div id="output">Tap a button to generate numbers.</div>
+
+  <script>
+    if ('serviceWorker' in navigator) {
+      navigator.serviceWorker.register('service-worker.js');
+    }
+
+    function randomInt(min, max) {
+      return Math.floor(Math.random() * (max - min + 1)) + min;
+    }
+
+    function generateAntiSplitMain(minMain, maxMain, countMain) {
+      while (true) {
+        let nums = [];
+        while (nums.length < countMain) {
+          let n = randomInt(minMain, maxMain);
+          if (!nums.includes(n)) nums.push(n);
+        }
+        nums.sort((a, b) => a - b);
+
+        // spacing
+        if (nums.some((n, i) => i > 0 && n - nums[i - 1] < 5)) continue;
+
+        // avoid same endings
+        let endings = nums.map(n => n % 10);
+        if (new Set(endings).size < 3) continue;
+
+        return nums;
+      }
+    }
+
+    function showPowerball() {
+      let nums = generateAntiSplitMain(32, 69, 5);
+      let pb = randomInt(1, 26);
+      document.getElementById("output").textContent =
+        "POWERBALL\nMain: " + nums.join(" - ") + "\nPowerball: " + pb;
+    }
+
+    function showMega() {
+      let nums = generateAntiSplitMain(32, 70, 5);
+      let mb = randomInt(1, 25);
+      document.getElementById("output").textContent =
+        "MEGA MILLIONS\nMain: " + nums.join(" - ") + "\nMega Ball: " + mb;
+    }
+  </script>
+</body>
+</html>
